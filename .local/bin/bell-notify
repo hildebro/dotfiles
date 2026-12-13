@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# bell-notify — run by alacritty on a terminal bell (see [bell] in alacritty.toml).
+#
+# Only notifies when no alacritty window is focused. A bell while you are
+# typing in a terminal (e.g. ambiguous tab completion on a remote shell over
+# ssh) is ignored; a `ding` after a long command while you are in another
+# app still notifies.
+#
+# Alacritty double-forks the bell command, so the script can't tell which
+# alacritty window rang: a bell from one terminal while another one is
+# focused is ignored too.
+
+set -uo pipefail
+
+class=$(hyprctl activewindow -j 2>/dev/null | jq -r '.class // empty')
+
+[[ ${class,,} == alacritty ]] && exit 0
+
+notify-send "Alacritty" "Command finished"
